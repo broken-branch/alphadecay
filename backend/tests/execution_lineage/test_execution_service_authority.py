@@ -79,6 +79,7 @@ SECOND_INTENT_ID = UUID("00000000-0000-0000-0000-000000000203")
 SECOND_AUTHORIZATION_ID = UUID("00000000-0000-0000-0000-000000000204")
 FINGERPRINT = "a" * 64
 POLICY_HASH = "a" * 64
+AUTHORIZATION_TTL = timedelta(days=1)
 ENTRY_LIMITS = EntryBudgetLimits(
     policy_hash=POLICY_HASH,
     equity_floor=Decimal("99000"),
@@ -2063,7 +2064,7 @@ def authorized_repository(
             approved_max_loss=order.approved_max_loss,
             quantity=order.quantity,
             valid_from=datetime(2020, 1, 1, tzinfo=UTC),
-            expires_at=datetime(2030, 1, 1, tzinfo=UTC),
+            expires_at=now + AUTHORIZATION_TTL,
         )
     )
     repo.approve_intent(INTENT_ID, AccountRole.SUBMISSION, order)
@@ -2089,7 +2090,7 @@ def approve_second_entry(repo: SQLAlchemyExecutionRepository) -> None:
             approved_max_loss=order.approved_max_loss,
             quantity=order.quantity,
             valid_from=datetime(2020, 1, 1, tzinfo=UTC),
-            expires_at=datetime(2030, 1, 1, tzinfo=UTC),
+            expires_at=datetime.now(UTC) + AUTHORIZATION_TTL,
         )
     )
     repo.approve_intent(SECOND_INTENT_ID, AccountRole.SUBMISSION, order)
