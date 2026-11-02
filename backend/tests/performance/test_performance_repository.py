@@ -42,6 +42,17 @@ SNAPSHOT_ID = UUID("00000000-0000-0000-0000-000000000501")
 BASELINE_ID = UUID("00000000-0000-0000-0000-000000000500")
 
 
+@pytest.fixture(autouse=True)
+def pin_performance_clock(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Both August snapshots are eligible, before final-only publication begins.
+    # Final-boundary tests explicitly advance this clock within their scenarios.
+    monkeypatch.setattr(
+        performance_repository,
+        "_database_now",
+        lambda _session: datetime(2026, 8, 28, 18, 0, tzinfo=UTC),
+    )
+
+
 def repository() -> SQLAlchemyPerformanceRepository:
     engine = create_engine(
         "sqlite+pysqlite://",
