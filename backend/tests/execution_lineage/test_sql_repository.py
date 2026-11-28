@@ -54,6 +54,7 @@ from backend.app.persistence.sqlalchemy_models import (
 from backend.app.services import ExecutionService
 
 NOW = datetime(2026, 9, 3, 16, 0, tzinfo=UTC)
+AUTHORIZATION_TTL = timedelta(days=1)
 INTENT_ID = UUID("00000000-0000-0000-0000-000000000301")
 AUTH_ID = UUID("00000000-0000-0000-0000-000000000302")
 MIGRATIONS = Path(__file__).parents[3] / "migrations"
@@ -194,7 +195,7 @@ def add_lifecycle_assessment(
             expected_after_exposure=None,
             policy_hash=order.policy_hash,
             created_at=datetime(2020, 1, 1, tzinfo=UTC),
-            expires_at=datetime(2030, 1, 1, tzinfo=UTC),
+            expires_at=datetime.now(UTC) + AUTHORIZATION_TTL,
         )
     )
 
@@ -428,7 +429,7 @@ def prepare_entry(
             approved_max_loss=order.approved_max_loss,
             quantity=order.quantity,
             valid_from=datetime(2020, 1, 1, tzinfo=UTC),
-            expires_at=datetime(2030, 1, 1, tzinfo=UTC),
+            expires_at=datetime.now(UTC) + AUTHORIZATION_TTL,
         )
     )
     repo.approve_intent(INTENT_ID, AccountRole.SUBMISSION, order)
@@ -589,7 +590,7 @@ def prepare_development_entries(
             approved_max_loss=order.approved_max_loss,
             quantity=order.quantity,
             valid_from=datetime(2020, 1, 1, tzinfo=UTC),
-            expires_at=datetime(2030, 1, 1, tzinfo=UTC),
+            expires_at=now + AUTHORIZATION_TTL,
         )
         tick = agent_repository.reserve_tick(
             account_role=AccountRole.DEVELOPMENT,
@@ -859,7 +860,7 @@ def test_sql_execution_rejects_replay_and_new_accounts_start_non_autonomous() ->
             approved_max_loss=order.approved_max_loss,
             quantity=order.quantity,
             valid_from=datetime(2020, 1, 1, tzinfo=UTC),
-            expires_at=datetime(2030, 1, 1, tzinfo=UTC),
+            expires_at=datetime.now(UTC) + AUTHORIZATION_TTL,
         )
     )
     repo.approve_intent(INTENT_ID, AccountRole.SUBMISSION, order)
