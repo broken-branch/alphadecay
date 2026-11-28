@@ -92,6 +92,7 @@ from backend.app.runtime import composition as composition_module
 ACCOUNT_ID = UUID(int=1)
 FINGERPRINT = baseline_account_fingerprint(ACCOUNT_ID)
 NOW = datetime(2026, 8, 28, 20, 0, tzinfo=UTC)
+AUTHORIZATION_TTL = timedelta(days=1)
 BINDING = ProviderBinding(
     endpoint=PAPER_TRADING_ENDPOINT,
     account_fingerprint=FINGERPRINT,
@@ -720,7 +721,7 @@ def prepare_development_entry(
         approved_max_loss=order.approved_max_loss,
         quantity=order.quantity,
         valid_from=datetime(2020, 1, 1, tzinfo=UTC),
-        expires_at=datetime(2030, 1, 1, tzinfo=UTC),
+        expires_at=observed_at + AUTHORIZATION_TTL,
     )
     boundary = baseline_at
     tick = persistence.agent_repository.reserve_tick(
