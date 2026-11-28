@@ -79,6 +79,7 @@ EXECUTION_ROLE = AccountRole.DEVELOPMENT
 MIGRATIONS = Path(__file__).parents[3] / "migrations"
 AUTHORIZATION_ID = UUID("00000000-0000-0000-0000-000000000451")
 INTENT_ID = UUID("00000000-0000-0000-0000-000000000452")
+AUTHORIZATION_TTL = timedelta(days=1)
 ENTRY_LIMITS = EntryBudgetLimits(
     policy_hash="d" * 64,
     equity_floor=Decimal("99000"),
@@ -411,7 +412,7 @@ def claimed_submission(
                 approved_max_loss=order.approved_max_loss,
                 quantity=order.quantity,
                 valid_from=datetime(2020, 1, 1, tzinfo=UTC),
-                expires_at=datetime(2030, 1, 1, tzinfo=UTC),
+                expires_at=now + AUTHORIZATION_TTL,
             )
         )
         decision_kind = "OPPORTUNITY"
@@ -430,7 +431,7 @@ def claimed_submission(
             expected_after_exposure=None,
             policy_hash=order.policy_hash,
             created_at=datetime(2020, 1, 1, tzinfo=UTC),
-            expires_at=datetime(2030, 1, 1, tzinfo=UTC),
+            expires_at=now + AUTHORIZATION_TTL,
         )
         decision_kind = "ASSESSMENT"
         outcome = "ROLL_APPROVED" if order.action is ExecutionAction.ROLL else "CLOSE_APPROVED"
@@ -3607,7 +3608,7 @@ def test_postgres_observation_authority_is_exact_and_race_closed() -> None:
                 expected_after_exposure=None,
                 policy_hash=second_order.policy_hash,
                 created_at=datetime(2020, 1, 1, tzinfo=UTC),
-                expires_at=datetime(2030, 1, 1, tzinfo=UTC),
+                expires_at=datetime.now(UTC) + AUTHORIZATION_TTL,
             )
         )
         repo.approve_intent(second_intent_id, AccountRole.SUBMISSION, second_order)
